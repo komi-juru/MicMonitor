@@ -4,13 +4,16 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import "./style.css";
+
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Paragraph } from "@components/Paragraph";
+import { classNameFactory } from "@utils/css";
 import definePlugin, { OptionType } from "@utils/types";
 import { findComponentByCodeLazy } from "@webpack";
-import { FluxDispatcher, MediaEngineStore, SelectedChannelStore, showToast, useState, useStateFromStores } from "@webpack/common";
+import { AccessibilityStore, FluxDispatcher, MediaEngineStore, React, SelectedChannelStore, showToast, useState, useStateFromStores } from "@webpack/common";
 import type { ReactNode } from "react";
 
 const VoicePanelButton = findComponentByCodeLazy<{
@@ -46,6 +49,35 @@ function syncVoiceChannel() {
     });
 }
 
+const cl = classNameFactory("vc-micmonitor-");
+
+/**
+ * The ear, struck through while monitoring is off. Like Discord's own voice panel icons, the slash draws in and
+ * out when the state changes (with a gap cut into the ear along it), and the ear gives a small wiggle on hover.
+ */
+function MonitorIcon({ active }: { active: boolean; }) {
+    const reducedMotion = useStateFromStores([AccessibilityStore], () => AccessibilityStore.useReducedMotion);
+    const mask = `vc-micmonitor-${React.useId().replace(/:/g, "")}`;
+    return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+            className={cl("icon", active ? "active" : "off", reducedMotion && "still")}>
+            <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+                <rect width="24" height="24" fill="white" />
+                <line className={cl("slash-path")} x1="3" y1="3" x2="21" y2="21" pathLength={1} stroke="black" strokeWidth="5" />
+            </mask>
+            <g mask={`url(#${mask})`}>
+                <g className={cl("ear")}>
+                    <path d="M8 14c0-2-3-2.5-3-6a7 7 0 0 1 14 0c0 4-3 5-4 7-1 2-1 6-5 6a4 4 0 0 1-4-4"
+                        stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M9 8a3 3 0 0 1 6 0c0 2-3 2-3 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </g>
+            </g>
+            <line className={cl("slash-path", "slash")} x1="3" y1="3" x2="21" y2="21" pathLength={1}
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+    );
+}
+
 function MonitorButton() {
     const active = useStateFromStores([MediaEngineStore], isMonitoring);
     return (
@@ -54,14 +86,7 @@ function MonitorButton() {
             aria-label="Mic monitoring"
             tooltipText={active ? "Stop mic monitoring" : "Start mic monitoring"}
             onClick={() => changeMonitoring(!active)}
-            icon={
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"
-                    style={{ color: active ? "var(--status-positive)" : "currentColor" }}>
-                    <path d="M8 14c0-2-3-2.5-3-6a7 7 0 0 1 14 0c0 4-3 5-4 7-1 2-1 6-5 6a4 4 0 0 1-4-4"
-                        stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M9 8a3 3 0 0 1 6 0c0 2-3 2-3 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-            }
+            icon={<MonitorIcon active={active} />}
         />
     );
 }

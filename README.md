@@ -20,7 +20,7 @@ Select your Discord installation, restart Discord, then enable **MicMonitor** in
 
 ## Use
 
-Join a voice channel to start monitoring. Use the ear button in the voice panel to toggle it. Monitoring stops when you leave.
+Join a voice channel to start monitoring. Use the ear button in the voice panel to toggle it (struck through while off). Monitoring stops when you leave.
 
 ## Update
 
