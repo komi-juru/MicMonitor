@@ -10,7 +10,7 @@ import ErrorBoundary from "@components/ErrorBoundary";
 import { Paragraph } from "@components/Paragraph";
 import definePlugin, { OptionType } from "@utils/types";
 import { findComponentByCodeLazy } from "@webpack";
-import { FluxDispatcher, MediaEngineStore, SelectedChannelStore, Toasts, useState, useStateFromStores } from "@webpack/common";
+import { FluxDispatcher, MediaEngineStore, SelectedChannelStore, showToast, useState, useStateFromStores } from "@webpack/common";
 import type { ReactNode } from "react";
 
 const VoicePanelButton = findComponentByCodeLazy<{
@@ -30,7 +30,7 @@ function changeMonitoring(enabled: boolean) {
     try {
         setMonitoring(enabled);
     } catch (error) {
-        Toasts.show({ message: error instanceof Error ? error.message : "Mic monitoring failed.", type: Toasts.Type.FAILURE, id: Toasts.genId() });
+        showToast({ text: error instanceof Error ? error.message : "Mic monitoring failed.", variant: "critical" });
     }
 }
 
