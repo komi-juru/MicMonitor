@@ -29,8 +29,8 @@
 }
 
 @keyframes vc-micmonitor-wiggle {
-    25% { transform: rotate(-10deg) scale(1.05); }
-    55% { transform: rotate(7deg) scale(1.05); }
+    25% { transform: rotate(-10deg); }
+    55% { transform: rotate(7deg); }
     80% { transform: rotate(-3deg); }
 }
 

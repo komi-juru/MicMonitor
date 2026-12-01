@@ -61,8 +61,9 @@ function MonitorIcon({ active }: { active: boolean; }) {
     return (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"
             className={cl("icon", active ? "active" : "off", reducedMotion && "still")}>
-            <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-                <rect width="24" height="24" fill="white" />
+            {/* Larger than the icon, so the ear is not cut off while it wiggles. */}
+            <mask id={mask} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
+                <rect x="-4" y="-4" width="32" height="32" fill="white" />
                 <line className={cl("slash-path")} x1="3" y1="3" x2="21" y2="21" pathLength={1} stroke="black" strokeWidth="5" />
             </mask>
             <g mask={`url(#${mask})`}>
